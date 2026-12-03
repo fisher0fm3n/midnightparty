@@ -10,6 +10,17 @@ import { TITLES, isTitle } from "@/lib/titles";
 
 type Values = { title: string; firstName: string; lastName: string };
 
+// A KingsChat name can start with a title ("Pastor Star Vosper"), which isn't a first name. The form
+// starts from the name without it, and leaves the title for the guest to choose.
+const bare = (w: string) => w.replace(/\.$/, "").toLowerCase();
+const TITLE_WORDS = new Set([...TITLES, "Pst"].map(bare));
+function startingName(first: string | null, last: string | null) {
+  const words = [first, last].filter(Boolean).join(" ").split(/\s+/).filter(Boolean);
+  if (!words.length || !TITLE_WORDS.has(bare(words[0]))) return { firstName: first || "", lastName: last || "" };
+  while (words.length && TITLE_WORDS.has(bare(words[0]))) words.shift();
+  return { firstName: words[0] || "", lastName: words.slice(1).join(" ") };
+}
+
 const label = "block text-[11px] font-semibold text-ink/60 caps";
 // Without a text colour: the inputs are ink, the title list is dimmer until a title is picked.
 // 16px text, so phones don't zoom in on a field when it's tapped.
@@ -18,7 +29,7 @@ const field =
 
 export function DetailsForm({ title, firstName, lastName }: { title: string | null; firstName: string | null; lastName: string | null }) {
   const router = useRouter();
-  const [values, setValues] = useState<Values>({ title: isTitle(title) ? title : "", firstName: firstName || "", lastName: lastName || "" });
+  const [values, setValues] = useState<Values>(() => ({ title: isTitle(title) ? title : "", ...startingName(firstName, lastName) }));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setValues((v) => ({ ...v, [k]: e.target.value }));

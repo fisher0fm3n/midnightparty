@@ -95,15 +95,19 @@ function SignIn({ error }: { error?: string }) {
   );
 }
 
-const firstName = (g: Guest) => g.firstName || g.name?.split(/\s+/)[0] || "Esteemed guest";
+// The first name the guest gave for their pass. Not their KingsChat name's first word: that may be a title.
+const firstName = (g: Guest) => g.firstName || "Esteemed guest";
 
-/** Before the pass: the name it's issued in, as the LoveWorld Expo asks for it. */
+/**
+ * Before the pass: the name it's issued in, as the LoveWorld Expo asks for it. It doesn't greet the
+ * guest by name yet: their KingsChat name may start with a title, or not be the one they give.
+ */
 function DetailsCard({ g }: { g: Guest }) {
   return (
     <div className={`mx-auto max-w-xl rounded-[2rem] bg-white px-6 py-10 sm:px-12 sm:py-12 ${SHADOW}`}>
       <div className="text-center">
         <p className="text-[12px] font-medium text-ink/70 caps">Welcome to the city</p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight font-semibold text-gold-ink sm:text-5xl">{firstName(g)}, one last step</h1>
+        <h1 className="mt-3 font-serif text-4xl leading-tight font-semibold text-gold-ink sm:text-5xl">One last step</h1>
         <p className="mt-4 leading-7 text-ink/75">
           Give your title and your name as they should appear on your pass, and it&apos;s issued on KingsPass straight away. We&apos;ve started with your KingsChat name.
         </p>
