@@ -35,11 +35,33 @@ body {
   letter-spacing: 0.22em;
 }
 
-/* The pass's perforated edge. */
-.perforation {
-  background-image: radial-gradient(circle at 6px 50%, transparent 5px, currentColor 5.5px);
-  background-size: 14px 2px;
-  height: 2px;
+/* The pass's notches, cut where its stub tears off, so the page shows through them: at the top of
+   the stub on phones (it's 11rem tall there), on its left edge from lg up (it's 15rem wide). */
+.ticket-cut {
+  -webkit-mask:
+    radial-gradient(circle 14px at 0 calc(100% - 11rem), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% calc(100% - 11rem), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 14px at 0 calc(100% - 11rem), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% calc(100% - 11rem), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+@media (min-width: 64rem) {
+  .ticket-cut {
+    -webkit-mask:
+      radial-gradient(circle 14px at calc(100% - 15rem) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 14px at calc(100% - 15rem) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle 14px at calc(100% - 15rem) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 14px at calc(100% - 15rem) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+}
+
+/* A pearl, for the Pearl Gate. */
+.pearl {
+  background: radial-gradient(circle at 34% 30%, #fff 0 18%, #f7f1e3 40%, #e6d9bb 72%, #cdb98f 100%);
+  box-shadow:
+    inset -3px -4px 8px rgba(120, 90, 30, 0.25),
+    0 6px 14px -6px rgba(60, 40, 0, 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {

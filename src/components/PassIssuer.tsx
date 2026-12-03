@@ -52,14 +52,14 @@ export function PassIssuer({ status }: { status: "pending" | "failed" }) {
 
   if (working) {
     return (
-      <p role="status" className="flex items-center gap-3 rounded-2xl bg-white/[0.06] px-4 py-3 text-sm text-white/80">
-        <span className="size-4 animate-spin rounded-full border-2 border-gold-light border-t-transparent" aria-hidden />
+      <p role="status" className="flex items-center gap-3 rounded-2xl bg-ivory px-4 py-3 text-sm text-ink/80 ring-1 ring-gold/25">
+        <span className="size-4 animate-spin rounded-full border-2 border-gold-ink border-t-transparent" aria-hidden />
         {status === "failed" ? "Trying KingsPass again…" : "Issuing your pass on KingsPass…"}
       </p>
     );
   }
   return (
-    <div className="rounded-2xl bg-white/[0.06] px-4 py-3 text-sm text-white/80">
+    <div className="rounded-2xl bg-ivory px-4 py-3 text-sm text-ink/80 ring-1 ring-gold/25">
       <p role="alert">{error}</p>
       <button
         type="button"
@@ -67,7 +67,7 @@ export function PassIssuer({ status }: { status: "pending" | "failed" }) {
           setWorking(true);
           void requestPass().then(settle);
         }}
-        className="mt-3 rounded-full bg-gold px-5 py-2 text-[12px] font-semibold text-ink caps hover:bg-gold-light"
+        className="mt-3 rounded-full bg-night px-5 py-2.5 text-[12px] font-semibold text-gold-light caps hover:bg-night-3"
       >
         Try again
       </button>

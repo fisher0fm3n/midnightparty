@@ -10,10 +10,11 @@ import { TITLES, isTitle } from "@/lib/titles";
 
 type Values = { title: string; firstName: string; lastName: string };
 
-const label = "block text-[11px] font-semibold text-white/55 caps";
-// Without a text colour: the inputs are white, the title list is dimmer until a title is picked.
+const label = "block text-[11px] font-semibold text-ink/60 caps";
+// Without a text colour: the inputs are ink, the title list is dimmer until a title is picked.
+// 16px text, so phones don't zoom in on a field when it's tapped.
 const field =
-  "mt-2 block w-full rounded-xl border-0 bg-white/[0.06] px-4 py-3 text-[15px] ring-1 ring-white/15 placeholder:text-white/35 focus:ring-2 focus:ring-gold focus:outline-none disabled:opacity-60";
+  "mt-2 block w-full rounded-xl border-0 bg-ivory px-4 py-3 text-base ring-1 ring-gold/40 placeholder:text-ink/35 focus:bg-white focus:ring-2 focus:ring-gold focus:outline-none disabled:opacity-60";
 
 export function DetailsForm({ title, firstName, lastName }: { title: string | null; firstName: string | null; lastName: string | null }) {
   const router = useRouter();
@@ -50,7 +51,7 @@ export function DetailsForm({ title, firstName, lastName }: { title: string | nu
           Title
         </label>
         <div className="relative sm:max-w-[13rem]">
-          <select id="d-title" value={values.title} onChange={set("title")} required disabled={saving} className={`${field} appearance-none pr-10 ${values.title ? "text-white" : "text-white/45"}`}>
+          <select id="d-title" value={values.title} onChange={set("title")} required disabled={saving} className={`${field} appearance-none pr-10 ${values.title ? "text-ink" : "text-ink/45"}`}>
             <option value="" disabled className="bg-white text-ink">
               Choose your title
             </option>
@@ -60,7 +61,7 @@ export function DetailsForm({ title, firstName, lastName }: { title: string | nu
               </option>
             ))}
           </select>
-          <svg className="pointer-events-none absolute top-1/2 right-4 mt-1 size-4 -translate-y-1/2 text-gold-light" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+          <svg className="pointer-events-none absolute top-1/2 right-4 mt-1 size-4 -translate-y-1/2 text-gold-ink" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
             <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
           </svg>
         </div>
@@ -69,25 +70,25 @@ export function DetailsForm({ title, firstName, lastName }: { title: string | nu
         <label htmlFor="d-first" className={label}>
           First name
         </label>
-        <input id="d-first" value={values.firstName} onChange={set("firstName")} required maxLength={80} autoComplete="given-name" disabled={saving} className={`${field} text-white`} />
+        <input id="d-first" value={values.firstName} onChange={set("firstName")} required maxLength={80} autoComplete="given-name" disabled={saving} className={`${field} text-ink`} />
       </div>
       <div>
         <label htmlFor="d-last" className={label}>
           Last name
         </label>
-        <input id="d-last" value={values.lastName} onChange={set("lastName")} required maxLength={80} autoComplete="family-name" disabled={saving} className={`${field} text-white`} />
+        <input id="d-last" value={values.lastName} onChange={set("lastName")} required maxLength={80} autoComplete="family-name" disabled={saving} className={`${field} text-ink`} />
       </div>
       {error && (
-        <p role="alert" className="rounded-xl bg-red-500/15 px-4 py-3 text-sm text-red-100 sm:col-span-2">
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 sm:col-span-2">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={saving}
-        className="mt-2 flex items-center justify-center gap-3 rounded-full bg-gold px-6 py-3.5 text-[12px] font-semibold text-ink caps transition hover:bg-gold-light disabled:opacity-70 sm:col-span-2"
+        className="mt-2 flex items-center justify-center gap-3 rounded-full bg-night px-6 py-4 text-[12px] font-semibold text-gold-light caps transition hover:bg-night-3 disabled:opacity-70 sm:col-span-2"
       >
-        {saving && <span className="size-4 animate-spin rounded-full border-2 border-ink border-t-transparent" aria-hidden />}
+        {saving && <span className="size-4 animate-spin rounded-full border-2 border-gold-light border-t-transparent" aria-hidden />}
         {saving ? "Saving…" : "Issue my pass"}
       </button>
     </form>

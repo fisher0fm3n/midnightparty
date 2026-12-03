@@ -20,7 +20,7 @@ export function KingsChatButton({ label = "Accept with KingsChat", className = "
   return (
     <a
       href={kingsChatLoginUrl}
-      className={`inline-flex items-center justify-center gap-3 rounded-full bg-[#1d62d4] px-7 py-4 text-[13px] font-semibold text-white caps shadow-[0_10px_30px_-12px_rgba(29,98,212,0.8)] transition hover:-translate-y-0.5 hover:bg-[#1853b5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${className}`}
+      className={`inline-flex items-center justify-center gap-3 rounded-full bg-[#1d62d4] px-6 py-4 text-[12px] font-semibold tracking-[0.14em] whitespace-nowrap text-white uppercase shadow-[0_10px_30px_-12px_rgba(29,98,212,0.8)] transition hover:-translate-y-0.5 hover:bg-[#1853b5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:px-7 sm:text-[13px] sm:tracking-[0.22em] ${className}`}
     >
       <KingsChatIcon className="h-5 w-auto shrink-0" />
       {label}
@@ -28,14 +28,14 @@ export function KingsChatButton({ label = "Accept with KingsChat", className = "
   );
 }
 
-export function KingsChatSignup({ className = "" }: { className?: string }) {
+export function KingsChatSignup({ className = "", then = "accept" }: { className?: string; then?: string }) {
   return (
     <p className={`text-sm leading-6 ${className}`}>
       No KingsChat account?{" "}
       <a href={kingsChatSignupUrl} target="_blank" rel="noreferrer" className="font-semibold underline decoration-gold underline-offset-4 hover:text-gold-ink">
         Register on KingsChat
       </a>
-      , then come back to accept.
+      , then come back to {then}.
     </p>
   );
 }

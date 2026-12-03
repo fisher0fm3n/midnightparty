@@ -4,12 +4,17 @@ import Link from "next/link";
 import { DetailsForm } from "@/components/DetailsForm";
 import { KingsChatButton, KingsChatSignup } from "@/components/KingsChat";
 import { PassIssuer } from "@/components/PassIssuer";
-import { event } from "@/lib/event";
+import { event, pearlGate } from "@/lib/event";
 import { getGuest, guestName, type Guest } from "@/lib/server/guests";
 import { sessionToken } from "@/lib/server/session";
 import { ApiError } from "@/lib/server/api";
 
-export const metadata: Metadata = { title: "Your pass", robots: { index: false } };
+// Signing in and the pass, on one page: signed out it's the sign-in page, signed in it's the pass
+// (or, before that, the name it's issued in).
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await sessionToken()) ? "Your pass" : "Sign in", robots: { index: false } };
+}
 
 const ERRORS: Record<string, string> = {
   missing_code: "KingsChat didn't send a sign-in code. Please try again.",
@@ -17,119 +22,171 @@ const ERRORS: Record<string, string> = {
   profile_failed: "We couldn't read your KingsChat profile. Please try again.",
   unavailable: "Invitations can't be accepted just now. Please try again shortly.",
   pass_unavailable: "We couldn't load your pass just now. Please try again in a moment.",
-  expired: "Your sign-in has expired. Accept with KingsChat again to see your pass.",
+  expired: "Your sign-in has expired. Sign in with KingsChat again to see your pass.",
   signin_failed: "Something went wrong while signing you in. Please try again.",
 };
 
+const SHADOW = "shadow-[0_30px_80px_-30px_rgba(60,40,0,0.55)]";
+
+/** The city in the morning light, as on the invitation, with the page's card on it. */
+function Backdrop({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
+      <Image src="/images/new-jerusalem.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+      <div className="absolute inset-0 -z-10 bg-black/10" />
+      <div className="w-full">{children}</div>
+    </section>
+  );
+}
+
+const pillLink = "rounded-full bg-white/90 px-5 py-2.5 text-[12px] font-semibold whitespace-nowrap text-ink caps shadow-[0_8px_20px_-12px_rgba(0,0,0,0.6)] transition hover:bg-white";
+
+/** Under the card: back to the invitation, and signing out. */
+function Links({ signOut = false }: { signOut?: boolean }) {
+  return (
+    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <Link href="/" className={pillLink}>
+        See the invitation
+      </Link>
+      {signOut && (
+        <form action="/api/auth/logout" method="post">
+          <button type="submit" className="rounded-full px-4 py-2.5 text-[12px] font-semibold text-white caps underline-offset-4 [text-shadow:0_1px_12px_rgba(0,0,0,0.55)] hover:underline">
+            Sign out
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+const STEPS = ["Sign in with KingsChat", "Give the name for your pass", "It's issued on KingsPass"];
+
 function SignIn({ error }: { error?: string }) {
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden px-4 py-16 sm:px-6">
-      <Image src="/images/new-jerusalem.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
-      <div className="w-full max-w-lg rounded-[2rem] bg-white px-6 py-10 text-center shadow-[0_30px_80px_-30px_rgba(60,40,0,0.55)] sm:px-10">
-        <p className="text-[12px] font-medium text-ink/70 caps">{event.title}</p>
-        <h1 className="mt-3 font-serif text-5xl font-semibold text-gold-ink">Your pass</h1>
-        <p className="mt-4 leading-7 text-ink/75">Accept your invitation with KingsChat, give the name for your pass, and it&apos;s issued on KingsPass straight away.</p>
+    <Backdrop>
+      <div className={`mx-auto max-w-xl rounded-[2rem] bg-white px-6 py-10 text-center sm:px-12 sm:py-12 ${SHADOW}`}>
+        <p className="text-[12px] font-medium text-ink/70 caps">{event.name}</p>
+        <h1 className="mt-3 font-serif text-5xl leading-none font-semibold text-gold-ink sm:text-6xl">Sign in</h1>
+        <p className="mt-5 leading-7 text-ink/75">
+          Sign in with KingsChat to accept your invitation to the {event.title} on {event.dateLabel}, or to see your pass if you already have.
+        </p>
         {error && (
           <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
             {ERRORS[error] || "KingsChat sign-in didn't finish. Please try again."}
           </p>
         )}
         <div className="mt-8 flex flex-col items-center gap-3">
-          <KingsChatButton />
-          <KingsChatSignup className="text-ink/70" />
+          <KingsChatButton label="Sign in with KingsChat" />
+          <KingsChatSignup className="text-ink/70" then="sign in" />
         </div>
+        <ol className="mt-9 grid gap-3 border-t border-gold/30 pt-7 text-left sm:grid-cols-3 sm:gap-4 sm:text-center">
+          {STEPS.map((s, i) => (
+            <li key={s} className="flex items-center gap-3 sm:flex-col sm:gap-2">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold text-[13px] font-bold text-ink" aria-hidden>
+                {i + 1}
+              </span>
+              <span className="text-[14px] leading-5 text-ink/75">{s}</span>
+            </li>
+          ))}
+        </ol>
       </div>
-    </section>
+      <Links />
+    </Backdrop>
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-3">
-      <dt className="text-[11px] font-semibold text-white/55 caps">{label}</dt>
-      <dd className="text-right text-[15px] text-white">{children}</dd>
-    </div>
-  );
-}
-
-/** The top of the pass: the Pearl Gate, "Admit one" and the event's name. */
-function TicketTop() {
-  return (
-    <div className="relative h-40">
-      <Image src="/images/pearl-gate.jpg" alt="" fill loading="eager" sizes="448px" className="object-cover" />
-      <div className="absolute inset-0 bg-night-2/55" />
-      <div className="absolute inset-x-0 bottom-0 px-7 pb-5">
-        <p className="text-[11px] font-semibold text-gold-light caps">Admit one · {event.shortDate}</p>
-        <p className="mt-1 font-serif text-4xl leading-none font-semibold text-white">{event.name}</p>
-      </div>
-    </div>
-  );
-}
-
-const CARD = "relative w-full max-w-md overflow-hidden rounded-[2rem] bg-night-2 text-white shadow-[0_40px_90px_-30px_rgba(0,0,0,0.8)] ring-1 ring-gold/60";
+const firstName = (g: Guest) => g.firstName || g.name?.split(/\s+/)[0] || "Esteemed guest";
 
 /** Before the pass: the name it's issued in, as the LoveWorld Expo asks for it. */
 function DetailsCard({ g }: { g: Guest }) {
   return (
-    <article className={CARD}>
-      <TicketTop />
-      <div className="px-7 pt-6 pb-7">
-        <h2 className="font-serif text-3xl leading-tight font-semibold">Your name on the pass</h2>
-        <p className="mt-2 mb-6 text-sm leading-6 text-white/70">
-          Give your title and your name as they should appear on your pass. We&apos;ve started with your KingsChat name.
+    <div className={`mx-auto max-w-xl rounded-[2rem] bg-white px-6 py-10 sm:px-12 sm:py-12 ${SHADOW}`}>
+      <div className="text-center">
+        <p className="text-[12px] font-medium text-ink/70 caps">Welcome to the city</p>
+        <h1 className="mt-3 font-serif text-4xl leading-tight font-semibold text-gold-ink sm:text-5xl">{firstName(g)}, one last step</h1>
+        <p className="mt-4 leading-7 text-ink/75">
+          Give your title and your name as they should appear on your pass, and it&apos;s issued on KingsPass straight away. We&apos;ve started with your KingsChat name.
         </p>
+      </div>
+      <div className="mt-8 border-t border-gold/30 pt-7">
         <DetailsForm title={g.title} firstName={g.firstName} lastName={g.lastName} />
       </div>
-    </article>
+    </div>
   );
 }
 
-function PassCard({ g }: { g: Guest }) {
+function Detail({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <dt className="text-[11px] font-semibold text-ink/55 caps">{label}</dt>
+      <dd className="mt-1 text-[15px] leading-6 text-ink">{children}</dd>
+    </div>
+  );
+}
+
+/** The pass: a ticket in white and gold, its stub (the reference) torn off at the notches. */
+function Ticket({ g }: { g: Guest }) {
   const name = guestName(g);
   // Initials from the name itself, not the title.
   const initials = ((g.firstName && g.lastName ? `${g.firstName} ${g.lastName}` : name).replace(/^@/, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("")).toUpperCase();
   const issued = g.passStatus === "issued";
   return (
-    <article className={CARD}>
-      <TicketTop />
-      <div className="px-7 pt-5 pb-6">
-        <p className="text-[12px] font-semibold tracking-[0.16em] text-white/80 uppercase">{event.title}</p>
-        <div className="mt-6 flex items-center gap-4">
-          {g.avatar ? (
-            <Image src={g.avatar} alt="" width={56} height={56} className="size-14 rounded-full object-cover ring-2 ring-gold" />
-          ) : (
-            <span className="grid size-14 place-items-center rounded-full bg-gold font-serif text-2xl font-semibold text-ink" aria-hidden>
-              {initials || "★"}
-            </span>
-          )}
-          <div className="min-w-0">
-            <p className="truncate font-serif text-3xl leading-tight font-semibold">{name}</p>
-            {g.username && <p className="text-sm text-white/60">@{g.username}</p>}
+    <article className="mx-auto max-w-4xl drop-shadow-[0_28px_36px_rgba(60,40,0,0.35)]">
+      <div className="ticket-cut grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[2rem] lg:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="bg-white px-6 py-9 sm:px-10 sm:py-10">
+          <p className="text-[12px] font-medium text-ink/70 caps">Welcome to the city</p>
+          <h1 className="mt-3 font-serif text-4xl leading-tight font-semibold text-gold-ink sm:text-5xl">{firstName(g)}, you&apos;re on the list</h1>
+          <p className="mt-2 text-[15px] text-ink/70">
+            {event.name} · {event.title}
+          </p>
+
+          <div className="mt-7 flex items-center gap-4 border-y border-gold/30 py-5">
+            {g.avatar ? (
+              <Image src={g.avatar} alt="" width={64} height={64} className="size-14 shrink-0 rounded-full object-cover ring-2 ring-gold ring-offset-2 sm:size-16" />
+            ) : (
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-gold font-serif text-2xl font-semibold text-ink sm:size-16" aria-hidden>
+                {initials || "★"}
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-ink/55 caps">Admit</p>
+              <p className="truncate font-serif text-2xl leading-tight font-semibold text-ink sm:text-3xl">{name}</p>
+              {g.username && <p className="truncate text-sm text-ink/60">@{g.username}</p>}
+            </div>
+          </div>
+
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+            <Detail label="Date">{event.dateLabel}</Detail>
+            <Detail label="Entrance">{pearlGate.name}</Detail>
+            <Detail label="Pass" className="col-span-2 sm:col-span-1">
+              {issued ? (
+                <span className="font-semibold text-emerald-700">Issued on KingsPass ✓</span>
+              ) : (
+                <span className="text-ink/75">{g.passStatus === "failed" ? "Not issued yet" : "Being issued…"}</span>
+              )}
+            </Detail>
+            {g.passCode && <Detail label="KingsPass code">{g.passCode}</Detail>}
+          </dl>
+
+          <div className="mt-6">
+            {issued ? (
+              <p className="rounded-2xl bg-ivory px-4 py-3 text-sm leading-6 text-ink/75 ring-1 ring-gold/25">
+                Your pass is on KingsPass, linked to your KingsChat account{g.username ? ` (@${g.username})` : ""}. Show it at the Pearl Gate.
+                {g.messageStatus === "sent" && " We've sent you a copy on KingsChat."}
+              </p>
+            ) : (
+              <PassIssuer status={g.passStatus === "failed" ? "failed" : "pending"} />
+            )}
           </div>
         </div>
-      </div>
-      <div className="relative text-white/20" aria-hidden>
-        <div className="perforation mx-6" />
-        <span className="absolute top-1/2 -left-4 size-8 -translate-y-1/2 rounded-full bg-night" />
-        <span className="absolute top-1/2 -right-4 size-8 -translate-y-1/2 rounded-full bg-night" />
-      </div>
-      <dl className="divide-y divide-white/10 px-7 pt-3 pb-2">
-        <Row label="Reference">
-          <span className="font-semibold tracking-[0.2em] text-gold-light">{g.reference}</span>
-        </Row>
-        <Row label="Pass">{issued ? <span className="font-semibold text-emerald-300">Issued on KingsPass ✓</span> : <span className="text-white/80">{g.passStatus === "failed" ? "Not issued yet" : "Being issued…"}</span>}</Row>
-        <Row label="Date">{event.dateLabel}</Row>
-        {g.passCode && <Row label="KingsPass code">{g.passCode}</Row>}
-      </dl>
-      <div className="px-7 pt-2 pb-7">
-        {issued ? (
-          <p className="rounded-2xl bg-white/[0.06] px-4 py-3 text-sm leading-6 text-white/80">
-            Your pass is on KingsPass, linked to your KingsChat account{g.username ? ` (@${g.username})` : ""}. Show it at the Pearl Gate.
-            {g.messageStatus === "sent" && " We've sent you a copy on KingsChat."}
-          </p>
-        ) : (
-          <PassIssuer status={g.passStatus === "failed" ? "failed" : "pending"} />
-        )}
+
+        {/* The stub. */}
+        <div className="flex h-44 flex-col items-center justify-center border-t-2 border-dashed border-white/80 bg-[linear-gradient(160deg,var(--color-gold-light),var(--color-gold)_55%,#b8931f)] px-6 text-center text-ink lg:h-auto lg:border-t-0 lg:border-l-2 lg:py-10">
+          <span className="pearl size-10 rounded-full lg:size-16" aria-hidden />
+          <p className="mt-3 text-[11px] font-semibold text-ink/75 caps lg:mt-5">Admit one · {event.shortDate}</p>
+          <p className="mt-1.5 font-serif text-3xl leading-none font-bold tracking-[0.08em] text-ink lg:text-[2rem]">{g.reference}</p>
+          <p className="mt-2 text-[11px] font-semibold text-ink/75 caps">Your reference</p>
+        </div>
       </div>
     </article>
   );
@@ -150,31 +207,9 @@ export default async function PassPage({ searchParams }: { searchParams: Promise
   }
 
   return (
-    <section className="relative isolate overflow-hidden bg-night px-4 py-14 sm:px-6 sm:py-20">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-10 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-md text-center text-white lg:text-left">
-          <p className="text-[12px] font-semibold text-gold-light caps">Welcome to the city</p>
-          <h1 className="mt-3 font-serif text-5xl leading-tight font-semibold sm:text-6xl">
-            {guest.firstName || guest.name?.split(/\s+/)[0] || "Esteemed guest"}, {guest.detailsNeeded ? "one last step" : <>you&apos;re on the list</>}
-          </h1>
-          <p className="mt-5 text-lg leading-8 text-white/75">
-            {guest.detailsNeeded
-              ? "Tell us the name for your pass, and it's issued on KingsPass straight away."
-              : `${event.name}: ${event.title}, ${event.dateLabel}.`}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-            <Link href="/" className="rounded-full border border-gold/60 px-6 py-3 text-[12px] font-semibold text-gold-light caps transition hover:bg-gold hover:text-ink">
-              See the invitation
-            </Link>
-            <form action="/api/auth/logout" method="post">
-              <button type="submit" className="px-2 py-3 text-[12px] font-semibold text-white/60 caps underline-offset-4 hover:text-white hover:underline">
-                Sign out
-              </button>
-            </form>
-          </div>
-        </div>
-        {guest.detailsNeeded ? <DetailsCard g={guest} /> : <PassCard g={guest} />}
-      </div>
-    </section>
+    <Backdrop>
+      {guest.detailsNeeded ? <DetailsCard g={guest} /> : <Ticket g={guest} />}
+      <Links signOut />
+    </Backdrop>
   );
 }
