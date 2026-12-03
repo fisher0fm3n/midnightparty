@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* The New Jerusalem branding deck: gold, white rounded cards, Cormorant titles, spaced capitals,
+   and night scenes lit in gold and purple. One theme. */
+@theme {
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-spartan), "League Spartan", system-ui, sans-serif;
+
+  --color-gold: #c9a52b; /* the deck's section colour */
+  --color-gold-light: #e9cf73;
+  --color-gold-ink: #9a7a14; /* gold that reads on white */
+  --color-night: #0b0a24;
+  --color-night-2: #151238;
+  --color-night-3: #201b4f;
+  --color-purple: #7b2fbe;
+  --color-purple-light: #b98ae8;
+  --color-ivory: #fbf7ec;
+  --color-ink: #141414;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Spaced capitals, as the deck's labels. */
+.caps {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+
+/* The pass's perforated edge. */
+.perforation {
+  background-image: radial-gradient(circle at 6px 50%, transparent 5px, currentColor 5.5px);
+  background-size: 14px 2px;
+  height: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
