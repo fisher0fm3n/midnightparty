@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { DetailsForm } from "@/components/DetailsForm";
+import { Uniform } from "@/components/Dress";
 import { KingsChatButton, KingsChatSignup } from "@/components/KingsChat";
 import { PassIssuer } from "@/components/PassIssuer";
 import { event, pearlGate } from "@/lib/event";
-import { getGuest, guestName, type Guest } from "@/lib/server/guests";
+import { LINK_COOKIE } from "@/lib/links";
+import { getGuest, guestName, setSignupLink, type Guest } from "@/lib/server/guests";
 import { sessionToken } from "@/lib/server/session";
 import { ApiError } from "@/lib/server/api";
 
@@ -41,10 +44,15 @@ function Backdrop({ children }: { children: React.ReactNode }) {
 
 const pillLink = "rounded-full bg-white/90 px-5 py-2.5 text-[12px] font-semibold whitespace-nowrap text-ink caps shadow-[0_8px_20px_-12px_rgba(0,0,0,0.6)] transition hover:bg-white";
 
-/** Under the card: back to the invitation, and signing out. */
-function Links({ signOut = false }: { signOut?: boolean }) {
+/** Under the card: what to wear (further down), back to the invitation, and signing out. */
+function Links({ signOut = false, uniform = false }: { signOut?: boolean; uniform?: boolean }) {
   return (
     <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      {uniform && (
+        <a href="#what-to-wear" className={pillLink}>
+          What to wear
+        </a>
+      )}
       <Link href="/" className={pillLink}>
         See the invitation
       </Link>
@@ -196,13 +204,28 @@ function Ticket({ g }: { g: Guest }) {
   );
 }
 
+/**
+ * The signed-in guest. If this browser opened the GEC & LEC link (/gec-lec), it's recorded on the way
+ * that they came by it, even if they first registered by the main link.
+ */
+async function loadGuest(token: string) {
+  if ((await cookies()).get(LINK_COOKIE)?.value !== "gec-lec") return getGuest(token);
+  try {
+    return await setSignupLink(token, "gec-lec");
+  } catch (err) {
+    // A service that can't record it yet (404): the guest as they are.
+    if (err instanceof ApiError && err.status === 404) return getGuest(token);
+    throw err;
+  }
+}
+
 export default async function PassPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const token = await sessionToken();
   if (!token) return <SignIn error={error} />;
   let guest: Guest;
   try {
-    guest = await getGuest(token);
+    guest = await loadGuest(token);
   } catch (err) {
     // A token that has run out (or a guest the service no longer has): sign in again.
     if (err instanceof ApiError && err.status === 401) return <SignIn error="expired" />;
@@ -211,9 +234,13 @@ export default async function PassPage({ searchParams }: { searchParams: Promise
   }
 
   return (
-    <Backdrop>
-      {guest.detailsNeeded ? <DetailsCard g={guest} /> : <Ticket g={guest} />}
-      <Links signOut />
-    </Backdrop>
+    <>
+      <Backdrop>
+        {guest.detailsNeeded ? <DetailsCard g={guest} /> : <Ticket g={guest} />}
+        <Links signOut uniform />
+      </Backdrop>
+      {/* The uniform for the invitation link they came by. */}
+      <Uniform link={guest.signupLink === "gec-lec" ? "gec-lec" : "main"} />
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import type { SignupLink } from "@/lib/links";
 import { api } from "./api";
 
 // Guests, as the Midnight Party service keeps them: one per KingsChat account, with their KingsPass
@@ -18,6 +19,8 @@ export type Guest = {
   phone: string | null;
   /** True until the guest has given their title, first and last name: their pass waits for them. */
   detailsNeeded: boolean;
+  /** The invitation link they came by, which says which uniform they're shown. Missing from a service without it yet: main. */
+  signupLink?: SignupLink;
   avatar: string | null;
   createdAt: string;
   signIns: number;
@@ -45,6 +48,9 @@ export const signIn = (code: string) =>
   api<{ accessToken: string; expiresIn: number; created: boolean; guest: Guest }>("/auth/kingschat", { method: "POST", body: { code } });
 
 export const getGuest = async (token: string) => (await api<{ guest: Guest }>("/me", { token })).guest;
+
+/** Records the invitation link the guest came by, and answers with the guest. Safe to send again. */
+export const setSignupLink = async (token: string, link: SignupLink) => (await api<{ guest: Guest }>("/me/link", { method: "PUT", token, body: { link } })).guest;
 
 /**
  * Issues the guest's pass if it isn't out yet and answers with the guest. If the sign-in is still

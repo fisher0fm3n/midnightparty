@@ -6,15 +6,6 @@ export type Piece = { id: string; name: string; image: string };
 
 const img = (id: string) => `/images/dress/${id}.jpg`;
 
-/**
- * The what-to-wear pages, one per group. They aren't linked from the site: each link is sent to its
- * group directly. Regional and Zonal Pastors wear the staff costume.
- */
-export const dressPages = [
-  { href: "/what-to-wear/gec-lec", who: "GEC & LEC" },
-  { href: "/what-to-wear/regional-zonal-pastors", who: "Regional & Zonal Pastors" },
-] as const;
-
 export const gecLec = {
   women: [
     { id: "queenly-gown", name: "The Queenly Gown", blurb: "A floor-length white, champagne or gold gown with structured shoulders, cape sleeves, a draped train or crystal embellishment." },

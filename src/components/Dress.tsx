@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { gecLec, staff, type Look, type Piece } from "@/lib/dress";
+import type { SignupLink } from "@/lib/links";
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-[12px] font-semibold text-gold-ink caps">{children}</h2>;
+  return <h3 className="text-[12px] font-semibold text-gold-ink caps">{children}</h3>;
 }
 
 /** A named look: picture, name and what it is. */
@@ -13,7 +14,7 @@ function LookCard({ look }: { look: Look }) {
         <Image src={look.image} alt={look.name ?? look.blurb} fill sizes="(min-width: 1024px) 280px, 48vw" className="object-cover object-top" />
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <h3 className="font-serif text-xl leading-tight font-semibold text-ink sm:text-2xl">{look.name}</h3>
+        <h4 className="font-serif text-xl leading-tight font-semibold text-ink sm:text-2xl">{look.name}</h4>
         <p className="mt-2 text-[13px] leading-5 text-ink/75 sm:text-[15px] sm:leading-6">{look.blurb}</p>
       </div>
     </article>
@@ -47,26 +48,8 @@ function Pieces({ items, cols }: { items: Piece[]; cols: string }) {
   );
 }
 
-/** A what-to-wear page: who it's for, then their looks. */
-export function DressPage({ who, children }: { who: string; children: React.ReactNode }) {
-  return (
-    <section className="bg-ivory px-4 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-[12px] font-semibold text-gold-ink caps">What to wear</p>
-          <h1 className="mt-3 font-serif text-5xl leading-tight font-semibold text-ink sm:text-6xl">{who}</h1>
-          <p className="mt-4 text-lg leading-8 text-ink/75">
-            Dress in Kingdom elegance and royal decorum for the New Jerusalem celebration: white, gold, champagne and silver.
-          </p>
-        </div>
-        <div className="mt-12 sm:mt-14">{children}</div>
-      </div>
-    </section>
-  );
-}
-
 /** The GEC and LEC looks: four for women, three for men, and the accessories. */
-export function GecLecLooks() {
+function GecLecLooks() {
   return (
     <>
       <Label>Women · Four ways to arrive in the city</Label>
@@ -93,8 +76,8 @@ export function GecLecLooks() {
   );
 }
 
-/** The staff costume: what it should be, the looks, and the headpieces. */
-export function StaffLooks() {
+/** The staff costume, which Regional and Zonal Pastors wear too: what it should be, the looks, and the headpieces. */
+function StaffLooks() {
   return (
     <>
       <div className="text-center">
@@ -134,5 +117,33 @@ export function StaffLooks() {
         <Pieces items={staff.headpieces} cols="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" />
       </div>
     </>
+  );
+}
+
+// The uniform for each invitation link: /gec-lec's for GEC and LEC, the main one's for Regional and
+// Zonal Pastors and staff members.
+const UNIFORMS = {
+  "gec-lec": { who: "GEC & LEC", Looks: GecLecLooks },
+  main: { who: "Regional & Zonal Pastors and staff", Looks: StaffLooks },
+} satisfies Record<SignupLink, { who: string; Looks: () => React.ReactNode }>;
+
+/** What to wear, on the guest's pass page: the uniform for the invitation link they came by. */
+export function Uniform({ link }: { link: SignupLink }) {
+  const { who, Looks } = UNIFORMS[link];
+  return (
+    <section id="what-to-wear" className="scroll-mt-16 bg-ivory px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-[12px] font-semibold text-gold-ink caps">Your uniform · {who}</p>
+          <h2 className="mt-3 font-serif text-5xl leading-tight font-semibold text-ink sm:text-6xl">What to wear</h2>
+          <p className="mt-4 text-lg leading-8 text-ink/75">
+            Dress in Kingdom elegance and royal decorum for the New Jerusalem celebration: white, gold, champagne and silver.
+          </p>
+        </div>
+        <div className="mt-12 sm:mt-14">
+          <Looks />
+        </div>
+      </div>
+    </section>
   );
 }
