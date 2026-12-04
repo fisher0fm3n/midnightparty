@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DressCode } from "@/components/DressCode";
 import { KingsChatButton, KingsChatSignup } from "@/components/KingsChat";
 import { Scripture } from "@/components/Scripture";
 import { event, foundations, nooks, pearlGate, zones } from "@/lib/event";
@@ -72,20 +71,6 @@ export default async function Home() {
             <p className="mt-4 text-lg leading-8 text-white/75">{pearlGate.blurb} Show your KingsPass here.</p>
             {pearlGate.scripture && <Scripture s={pearlGate.scripture} tone="dark" className="mt-8" />}
           </div>
-        </div>
-      </section>
-
-      {/* What to wear, from the outfits and costumes decks. */}
-      <section id="dress-code" className="scroll-mt-16 bg-ivory px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[12px] font-semibold text-gold-ink caps">Dress for the city</p>
-            <h2 className="mt-3 font-serif text-5xl font-semibold text-ink">What to wear</h2>
-            <p className="mt-4 text-lg leading-8 text-ink/75">
-              Dress in Kingdom elegance and royal decorum for the New Jerusalem celebration: white, gold, champagne and silver. Choose your group to see the looks.
-            </p>
-          </div>
-          <DressCode />
         </div>
       </section>
 

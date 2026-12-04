@@ -18,15 +18,12 @@ const pill =
 // The smallest phones keep the label and lose the badge, so the site's name fits beside it.
 const badge = "grid size-6 place-items-center rounded-full bg-gold text-night transition group-hover:bg-gold-light max-[359px]:hidden sm:size-7";
 
-/** The header's links: what to wear, and signing in (or the pass, once signed in). */
+/** The header's link: signing in (or the pass, once signed in). The what-to-wear pages are shared by link, not listed here. */
 export function Nav({ signedIn }: { signedIn: boolean }) {
   // The pass page is where signing in happens, and where the pass is: no button for it there.
   const onPass = usePathname() === "/pass";
   return (
-    <nav aria-label="Main" className="flex shrink-0 items-center gap-3 max-[359px]:gap-2.5 sm:gap-6">
-      <Link href="/#dress-code" className="text-[13px] font-semibold whitespace-nowrap text-ink/75 underline-offset-[6px] transition hover:text-gold-ink hover:underline sm:text-[14px]">
-        What to wear
-      </Link>
+    <nav aria-label="Main" className="flex shrink-0 items-center">
       {!onPass &&
         (signedIn ? (
           <Link href="/pass" className={pill}>
