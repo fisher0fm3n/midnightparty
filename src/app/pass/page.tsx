@@ -7,7 +7,7 @@ import { Uniform } from "@/components/Dress";
 import { KingsChatButton, KingsChatSignup } from "@/components/KingsChat";
 import { PassIssuer } from "@/components/PassIssuer";
 import { event, pearlGate } from "@/lib/event";
-import { LINK_COOKIE } from "@/lib/links";
+import { LINK_COOKIE, type SignupLink } from "@/lib/links";
 import { getGuest, guestName, setSignupLink, type Guest } from "@/lib/server/guests";
 import { sessionToken } from "@/lib/server/session";
 import { ApiError } from "@/lib/server/api";
@@ -205,16 +205,22 @@ function Ticket({ g }: { g: Guest }) {
 }
 
 /**
- * The signed-in guest. If this browser opened the GEC & LEC link (/gec-lec), it's recorded on the way
- * that they came by it, even if they first registered by the main link.
+ * The signed-in guest. The first time they open their pass, right after they register, the service
+ * records the invitation link they came by: GEC & LEC if this browser opened /gec-lec, else the
+ * main link. It never changes after that, whichever link they sign in by later.
  */
 async function loadGuest(token: string) {
-  if ((await cookies()).get(LINK_COOKIE)?.value !== "gec-lec") return getGuest(token);
+  const guest = await getGuest(token);
+  if (guest.signupLinkRecorded) return guest;
+  const link: SignupLink = (await cookies()).get(LINK_COOKIE)?.value === "gec-lec" ? "gec-lec" : "main";
+  // A service from before links were recorded once (no signupLinkRecorded) would move a GEC & LEC
+  // guest back to the main link: it's only told about GEC & LEC.
+  if (guest.signupLinkRecorded === undefined && link === "main") return guest;
   try {
-    return await setSignupLink(token, "gec-lec");
+    return await setSignupLink(token, link);
   } catch (err) {
     // A service that can't record it yet (404): the guest as they are.
-    if (err instanceof ApiError && err.status === 404) return getGuest(token);
+    if (err instanceof ApiError && err.status === 404) return guest;
     throw err;
   }
 }

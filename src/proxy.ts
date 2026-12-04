@@ -3,10 +3,11 @@ import { LINK_COOKIE } from "@/lib/links";
 import { isSecureRequest } from "@/lib/server/env";
 
 // Which invitation link this browser came by. Opening the GEC & LEC link (/gec-lec) is remembered
-// for 30 days: when the guest opens their pass, it's recorded that they came by it, and they're
-// shown the GEC & LEC uniform (src/app/pass/page.tsx). Opening the main link (the site's own
-// address) from outside the site forgets it, so whoever signs in next in this browser is taken to
-// have come by the main link. Signing out forgets it too (src/app/api/auth/logout/route.ts).
+// for 30 days: when a guest who just registered opens their pass, it's recorded that they came by
+// it, and they're shown the GEC & LEC uniform for good (src/app/pass/page.tsx). Opening the main
+// link (the site's own address) from outside the site forgets it, so whoever registers next in this
+// browser is taken to have come by the main link. Signing out forgets it too
+// (src/app/api/auth/logout/route.ts).
 export function proxy(req: NextRequest) {
   const res = NextResponse.next();
   if (req.nextUrl.pathname === "/gec-lec") {

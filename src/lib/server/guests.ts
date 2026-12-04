@@ -19,8 +19,10 @@ export type Guest = {
   phone: string | null;
   /** True until the guest has given their title, first and last name: their pass waits for them. */
   detailsNeeded: boolean;
-  /** The invitation link they came by, which says which uniform they're shown. Missing from a service without it yet: main. */
+  /** The invitation link they registered by, which says which uniform they're shown. Missing from a service without it yet: main. */
   signupLink?: SignupLink;
+  /** True once that link is recorded: it never changes after. Missing from a service that doesn't lock it yet. */
+  signupLinkRecorded?: boolean;
   avatar: string | null;
   createdAt: string;
   signIns: number;
@@ -49,7 +51,7 @@ export const signIn = (code: string) =>
 
 export const getGuest = async (token: string) => (await api<{ guest: Guest }>("/me", { token })).guest;
 
-/** Records the invitation link the guest came by, and answers with the guest. Safe to send again. */
+/** Records the invitation link the guest registered by, and answers with the guest. Only the first is kept. */
 export const setSignupLink = async (token: string, link: SignupLink) => (await api<{ guest: Guest }>("/me/link", { method: "PUT", token, body: { link } })).guest;
 
 /**
